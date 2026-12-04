@@ -19,8 +19,6 @@ TRADE_TOKEN_RE = re.compile(r"\d+&token=(.+)\" readonly")
 API_KEY_RE = re.compile(r"<p>Key: ([0-9A-F]+)</p>")
 API_KEY_ERROR_RE = re.compile(r"<div id=\"bodyContents_lo\">\s+?<p>(.+)</p>")
 
-WALLET_INFO_RE = re.compile(r"g_rgWalletInfo = (.+);")
-
 
 DEF_COUNTRY = "UA"
 DEF_CURRENCY = Currency.USD
@@ -292,33 +290,30 @@ class SteamState(PublicSteamState):
 
         return self._trade_token
 
-    # wallet method, but no better way to handle codependence :(
     async def sync_wallet_info(self) -> WalletInfo:
         """
         Update country, currency, and fees from `Steam`.
         """
 
-        # get wallet info
-        profile_url = self.profile_url
+        params = {"q": "QueryUserBillingInfo", "qp": "[]"}
+
         r = await self._transport.request(
             "GET",
-            profile_url / "inventory",
-            headers={"Referer": str(profile_url)},
-            redirects=True,  # handle redirects if profile alias unset
-            response_mode="text",
+            SteamURL.COMMUNITY / "market/" / "actions",
+            params=params,
+            response_mode="json",
         )
-        rt: str = r.content
-        data = json.loads(WALLET_INFO_RE.search(rt).group(1))
+        rj: dict = r.content
 
         try:
-            EResultError.check_data(data)
+            EResultError.check_data(rj)
         except EResultError as e:
             if e.result is EResult.INVALID:
                 raise SteamError(f"Account ({self._session.steam_id}) wallet not yet created") from e
             else:
                 raise e
 
-        info = WalletInfo.from_data(data)
+        info = WalletInfo.from_data(rj["data"]["wallet_info"])
 
         self._currency = info.currency
         self._country = info.country

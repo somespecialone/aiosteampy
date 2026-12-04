@@ -1,0 +1,215 @@
+{
+ "data": {
+  "eResult": 1,
+  "bMore": true,
+  "rgBuyOrders": [
+   {
+    "order": {
+     "appid": 730,
+     "hash_name": "Sticker | zont1x (Holo) | Austin 2025",
+     "wallet_currency": 1,
+     "price": 44,
+     "quantity": "1",
+     "quantity_remaining": "1",
+     "buy_orderid": "1004",
+     "time_created": 1796295365
+    },
+    "description": {
+     "appid": 730,
+     "classid": "7104660847",
+     "instanceid": "0",
+     "currency": false,
+     "background_color": "3d293f",
+     "icon_url": "i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjMu0JinHtwM6547z1UPoTwmghqno8i5Uoar-aqU5IqDBXWHCx7l0trY8F3_gwEV2sm-Byd-vdC2fbwd1CZUlTLEU8k7vmDWLhAc",
+     "icon_url_large": "",
+     "descriptions": [
+      {
+       "type": "html",
+       "value": "This item commemorates the BLAST.tv Austin 2025 CS2 Major Championship.",
+       "color": "ffd700",
+       "name": "attribute"
+      }
+     ],
+     "tradable": true,
+     "actions": [],
+     "owner_descriptions": [],
+     "owner_actions": [],
+     "fraudwarnings": [],
+     "name": "Sticker | zont1x (Holo) | Austin 2025",
+     "name_color": "d32ce6",
+     "type": "Exotic Sticker",
+     "market_name": "Sticker | zont1x (Holo) | Austin 2025",
+     "market_hash_name": "Sticker | zont1x (Holo) | Austin 2025",
+     "market_actions": [],
+     "commodity": true,
+     "market_tradable_restriction": 7,
+     "market_marketable_restriction": 7,
+     "marketable": true,
+     "tags": [
+      {
+       "category": "Type",
+       "internal_name": "CSGO_Tool_Sticker",
+       "localized_category_name": "Type",
+       "localized_tag_name": "Sticker"
+      },
+      {
+       "category": "Quality",
+       "internal_name": "normal",
+       "localized_category_name": "Category",
+       "localized_tag_name": "Normal"
+      },
+      {
+       "category": "Rarity",
+       "internal_name": "Rarity_Legendary",
+       "localized_category_name": "Quality",
+       "localized_tag_name": "Exotic",
+       "color": "d32ce6"
+      },
+      {
+       "category": "StickerCategory",
+       "internal_name": "PlayerSignature",
+       "localized_category_name": "Sticker Type",
+       "localized_tag_name": "Player Autograph"
+      },
+      {
+       "category": "Tournament",
+       "internal_name": "Tournament24",
+       "localized_category_name": "Tournament",
+       "localized_tag_name": "BLAST.tv Austin 2025"
+      },
+      {
+       "category": "TournamentTeam",
+       "internal_name": "Team81",
+       "localized_category_name": "Team",
+       "localized_tag_name": "Team Spirit"
+      },
+      {
+       "category": "ProPlayer",
+       "internal_name": "zont1x",
+       "localized_category_name": "Professional Player",
+       "localized_tag_name": "zont1x (Myroslav Plakhotia)"
+      },
+      {
+       "category": "StickerCapsule",
+       "internal_name": "crate_signature_pack_aus2025_group_players_collection",
+       "localized_category_name": "Sticker Collection",
+       "localized_tag_name": "Austin 2025 Player Autographs"
+      }
+     ],
+     "sealed": false,
+     "market_bucket_group_name": "Sticker | zont1x (Holo) | Austin 2025",
+     "market_bucket_group_id": "G18B90930046205080010C944",
+     "sealed_type": 0,
+     "market_name_inside_group": "Sticker",
+     "market_bucket_id": "18B90930046205080010C944"
+    },
+    "recent_price": 66,
+    "recent_price_currency": 1
+   },
+   {
+    "order": {
+     "appid": 730,
+     "hash_name": "Sticker | 910 (Holo) | Austin 2025",
+     "wallet_currency": 1,
+     "price": 113,
+     "quantity": "1",
+     "quantity_remaining": "1",
+     "buy_orderid": "1005",
+     "time_created": 1796295249
+    },
+    "description": {
+     "appid": 730,
+     "classid": "7104656902",
+     "instanceid": "0",
+     "currency": false,
+     "background_color": "3d293f",
+     "icon_url": "i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjMu0JinHtwM6547z1QC2ESL5kZrvs3sC6qOtbPQ_cKPBXmXFx78l47g6HHHqzEom4miBzY2qInOTbg8pCcduBbldMdX2hOg",
+     "icon_url_large": "",
+     "descriptions": [
+      {
+       "type": "html",
+       "value": "This item commemorates the BLAST.tv Austin 2025 CS2 Major Championship.",
+       "color": "ffd700",
+       "name": "attribute"
+      }
+     ],
+     "tradable": true,
+     "actions": [],
+     "owner_descriptions": [],
+     "owner_actions": [],
+     "fraudwarnings": [],
+     "name": "Sticker | 910 (Holo) | Austin 2025",
+     "name_color": "d32ce6",
+     "type": "Exotic Sticker",
+     "market_name": "Sticker | 910 (Holo) | Austin 2025",
+     "market_hash_name": "Sticker | 910 (Holo) | Austin 2025",
+     "market_actions": [],
+     "commodity": true,
+     "market_tradable_restriction": 7,
+     "market_marketable_restriction": 7,
+     "marketable": true,
+     "tags": [
+      {
+       "category": "Type",
+       "internal_name": "CSGO_Tool_Sticker",
+       "localized_category_name": "Type",
+       "localized_tag_name": "Sticker"
+      },
+      {
+       "category": "Quality",
+       "internal_name": "normal",
+       "localized_category_name": "Category",
+       "localized_tag_name": "Normal"
+      },
+      {
+       "category": "Rarity",
+       "internal_name": "Rarity_Legendary",
+       "localized_category_name": "Quality",
+       "localized_tag_name": "Exotic",
+       "color": "d32ce6"
+      },
+      {
+       "category": "StickerCategory",
+       "internal_name": "PlayerSignature",
+       "localized_category_name": "Sticker Type",
+       "localized_tag_name": "Player Autograph"
+      },
+      {
+       "category": "Tournament",
+       "internal_name": "Tournament24",
+       "localized_category_name": "Tournament",
+       "localized_tag_name": "BLAST.tv Austin 2025"
+      },
+      {
+       "category": "TournamentTeam",
+       "internal_name": "Team122",
+       "localized_category_name": "Team",
+       "localized_tag_name": "The MongolZ"
+      },
+      {
+       "category": "ProPlayer",
+       "internal_name": "910",
+       "localized_category_name": "Professional Player",
+       "localized_tag_name": "910 (Usukhbayar Banzragch)"
+      },
+      {
+       "category": "StickerCapsule",
+       "internal_name": "crate_signature_pack_aus2025_group_players_collection",
+       "localized_category_name": "Sticker Collection",
+       "localized_tag_name": "Austin 2025 Player Autographs"
+      }
+     ],
+     "sealed": false,
+     "market_bucket_group_name": "Sticker | 910 (Holo) | Austin 2025",
+     "market_bucket_group_id": "G18B90930046205080010D944",
+     "sealed_type": 0,
+     "market_name_inside_group": "Sticker",
+     "market_bucket_id": "18B90930046205080010D944"
+    },
+    "recent_price": 109,
+    "recent_price_currency": 1
+   }
+  ],
+  "cTotalBuyOrders": 52
+ }
+}

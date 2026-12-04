@@ -1,7 +1,7 @@
 """Components, models and utils to work with `Steam Market`."""
 
 from .exceptions import InsufficientBalance, ListingRemoved, MarketError
-from .market import MarketComponent
+from .market import MarketComponent, user_query_page_size
 from .models import (
     ActivityType,
     BuyOrder,
@@ -21,7 +21,12 @@ from .models import (
     MarketListingStatus,
     MarketSearchItem,
     PriceHistoryEntry,
+    UserBuyOrders,
+    UserListings,
+    UserListingsCategory,
+    UserMarketHistory,
     UserMarketListing,
+    UserSellListings,
     OrderBook,
 )
 from .public import MarketPublicComponent

@@ -44,6 +44,7 @@ from .components.market import (
     MarketListingStatus,
     OrderBook,
     SearchQuery,
+    UserListingsCategory,
     UserMarketListing,
 )
 from .components.trade import TradeOffer, TradeOfferStatus

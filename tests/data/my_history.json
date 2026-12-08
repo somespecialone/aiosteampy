@@ -1,0 +1,134 @@
+{
+ "data": {
+  "eResult": 1,
+  "rgItems": [
+   {
+    "listing": {
+     "listingid": "1006",
+     "asset": {
+      "currency": false,
+      "appid": 730,
+      "contextid": "2",
+      "id": "1007",
+      "classid": "8711955205",
+      "instanceid": "143865972",
+      "amount": "0",
+      "status": 4,
+      "original_amount": "1",
+      "unowned_id": "1007",
+      "unowned_contextid": "16"
+     },
+     "enhanced_appearances": []
+    },
+    "description": {
+     "appid": 730,
+     "classid": "8711955205",
+     "instanceid": "143865972",
+     "currency": false,
+     "background_color": "342c42",
+     "icon_url": "i0CoZ81Ui0m-9KwlBY1L_18myuGuq1wfhWSaZgMttyVfPaERSR0Wqmu7LAocGJai0ki7VeTHjMmuOXSQ61MnpNWipUruRiL1kZXf7yNV5Pugb5trL_mfQDbIl7cks7g8HnCwlxh3sDzVzIqpJXqVPQd1XsB2QO5ft0Hpw9S1ZOz8p1uJ4QxifrE",
+     "icon_url_large": "",
+     "descriptions": [
+      {
+       "type": "html",
+       "value": "This item commemorates the IEM Cologne 2026 CS2 Major Championship.",
+       "color": "ffd700",
+       "name": "attribute"
+      }
+     ],
+     "tradable": true,
+     "actions": [],
+     "owner_descriptions": [],
+     "owner_actions": [],
+     "fraudwarnings": [],
+     "name": "Sticker | doc (Foil, Ranked) | Cologne 2026",
+     "name_color": "8847ff",
+     "type": "Remarkable Sticker",
+     "market_name": "Sticker | doc (Foil, Ranked) | Cologne 2026",
+     "market_hash_name": "Sticker | doc (Foil, Ranked) | Cologne 2026",
+     "market_actions": [],
+     "commodity": true,
+     "market_tradable_restriction": 7,
+     "market_marketable_restriction": 7,
+     "marketable": true,
+     "tags": [],
+     "sealed": false,
+     "market_bucket_group_name": "Sticker | doc (Foil, Ranked) | Cologne 2026",
+     "market_bucket_group_id": "G18B90930046205080010D85B",
+     "sealed_type": 0,
+     "market_name_inside_group": "Sticker",
+     "market_bucket_id": "18B90930046205080010D85B"
+    },
+    "purchase": {
+     "received_amount": "58",
+     "received_currencyid": "2001"
+    },
+    "event_type": 3,
+    "time_event": 1796400343817,
+    "time_listing": 1796320848000
+   },
+   {
+    "listing": {
+     "listingid": "1008",
+     "asset": {
+      "currency": false,
+      "appid": 227300,
+      "contextid": "2",
+      "id": "1009",
+      "classid": "3111851013",
+      "instanceid": "0",
+      "amount": "0",
+      "status": 4,
+      "original_amount": "1",
+      "unowned_id": "1010",
+      "unowned_contextid": "2"
+     },
+     "enhanced_appearances": []
+    },
+    "description": {
+     "appid": 227300,
+     "classid": "3111851013",
+     "instanceid": "0",
+     "currency": false,
+     "background_color": "081700",
+     "icon_url": "97c58bX8zwhvXgjKSAjB9RM9BTXPUDXeFj-L-X6MQvU1Dx_-6RPwei34n22Iv9VZjtGbVNMvq1djxjUmmVZdyIES1jtXhTwy5NZf8_H1vKovY7iSxDaWfzmfcJnPZgxCCw",
+     "icon_url_large": "97c58bX8zwhvXgjKSAjB9RM9BTXPUDXeFj-L-X6MQvU1Dx_-6RPwei34n22Iv9VZjtGbVNMvq1djxjUmmVZdyIES1jtXhTwy5NZf8_H1vKovY7iSxDaWey_BbpCPIZEmm_E",
+     "descriptions": [
+      {
+       "type": "bbcode",
+       "value": "A memory relic of taking part in reaching 1,000,000 deliveries in the World of Trucks Christmas event in 2018. Hang it as a piece of fine 999 gold jewellery!"
+      }
+     ],
+     "tradable": true,
+     "actions": [],
+     "owner_descriptions": [],
+     "owner_actions": [],
+     "fraudwarnings": [],
+     "name": "Golden Tree",
+     "name_color": "abde03",
+     "type": "Cabin Accessory",
+     "market_name": "Golden Tree",
+     "market_hash_name": "Golden Tree",
+     "market_actions": [],
+     "commodity": true,
+     "market_tradable_restriction": 7,
+     "market_marketable_restriction": 7,
+     "marketable": true,
+     "tags": [],
+     "sealed": false,
+     "sealed_type": 0
+    },
+    "purchase": {
+     "paid_amount": "6",
+     "paid_fee": "2",
+     "currencyid": "2001",
+     "added_tax": "0"
+    },
+    "event_type": 4,
+    "time_event": 1796396616833,
+    "time_listing": 1796396616000
+   }
+  ],
+  "cTotal": 52
+ }
+}

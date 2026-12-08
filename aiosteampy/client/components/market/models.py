@@ -258,6 +258,42 @@ class BuyOrder(BaseOrder):
     quantity_remaining: int
     """Quantity of items left to fulfill order."""
 
+    created_at: datetime | None = None
+    """When `buy order` was placed."""
+
+
+class UserListingsCategory(StrEnum):
+    """Category of current user sell listings."""
+
+    ACTIVE = "active"
+    """Standing listings."""
+    ON_HOLD = "onhold"
+    """Listings of items on hold."""
+    TO_CONFIRM = "pendingconfirmation"
+    """Listings awaiting for confirmation."""
+
+
+class UserSellListings(NamedTuple):
+    """Page of current user sell listings."""
+
+    listings: list[UserMarketListing]
+    """Sell listings of the requested category."""
+    more: bool
+    """Whether there are more listings after this page."""
+    total: int
+    """Total count of listings of the requested category."""
+
+
+class UserBuyOrders(NamedTuple):
+    """Page of current user buy orders."""
+
+    orders: list[BuyOrder]
+    """Standing buy orders placed by current user."""
+    more: bool
+    """Whether there are more orders after this page."""
+    total: int
+    """Total count of standing buy orders."""
+
 
 class UserListings(NamedTuple):
     """User market listings container."""
@@ -335,6 +371,11 @@ class MarketHistoryListing(BaseOrder):
     original_price: int | None = None
     cancel_reason: str | None = None
 
+    listed_at: datetime | None = None
+    """When `listing` was created."""
+    added_tax: int | None = None
+    """Tax added to the price of a purchase."""
+
 
 class MarketHistoryEventType(IntEnum):
     CREATED = 1
@@ -356,12 +397,12 @@ class MarketHistoryEvent(NamedTuple):
 
 
 class UserMarketHistory(NamedTuple):
-    """User market history container."""
+    """Page of current user market history."""
 
     events: list[MarketHistoryEvent]
     """List of market history events."""
-    total: int
-    """Total count of `market history events`."""
+    more: bool
+    """Whether there are more events after this page."""
 
 
 class PriceHistoryEntry(NamedTuple):

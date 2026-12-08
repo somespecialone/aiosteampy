@@ -1,8 +1,7 @@
 {
  "data": {
   "eResult": 1,
-  "bMore": true,
-  "rgListings": [
+  "rgItems": [
    {
     "listing": {
      "listingid": "1000",
@@ -181,6 +180,6 @@
     "market_low": 18
    }
   ],
-  "cTotalListings": 52
+  "cTotal": 52
  }
 }

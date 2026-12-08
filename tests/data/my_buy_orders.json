@@ -1,8 +1,7 @@
 {
  "data": {
   "eResult": 1,
-  "bMore": true,
-  "rgBuyOrders": [
+  "rgItems": [
    {
     "order": {
      "appid": 730,
@@ -210,6 +209,6 @@
     "recent_price_currency": 1
    }
   ],
-  "cTotalBuyOrders": 52
+  "cTotal": 52
  }
 }

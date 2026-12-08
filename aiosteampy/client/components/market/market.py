@@ -53,15 +53,40 @@ from .utils import buyer_pays_to_receive, calc_market_listing_fee
 PRICE_ENTRY_TIME_FORMAT = "%b %d %Y %H: %z"
 TRADE_ELIGIBILITY_COOKIE = "webTradeEligibility"
 
-# Steam current page sizes of user market queries (listings, buy orders, history),
+# Steam current page size of user market queries (listings, buy orders, history),
 # any other window is rejected with 400 Bad Request
-USER_QUERY_FIRST_PAGE_SIZE = 50
-USER_QUERY_PAGE_SIZE = 25
+USER_QUERY_PAGE_SIZE = 50
 
 
 def user_query_page_size(start: int) -> int:
     """Page size `Steam` accepts for a user market query page starting at ``start`` index."""
-    return USER_QUERY_FIRST_PAGE_SIZE if start == 0 else USER_QUERY_PAGE_SIZE
+    return USER_QUERY_PAGE_SIZE
+
+
+def user_query_page(
+    data: dict,
+    start: int,
+    legacy_key: str,
+    legacy_total_key: str | None = None,
+) -> tuple[list[dict], bool, int]:
+    """
+    Unpack a page of user market query: entries, whether there are more pages after it, total count.
+
+    `Steam` serves entries in ``rgItems`` with ``cTotal`` total count, there is no "more" flag.
+    Former layout (entries in ``legacy_key``, ``bMore``, total in ``legacy_total_key``) is still read.
+    Same as `Steam` web page, an empty page stops pagination even if `Steam` claims more.
+    """
+
+    if "rgItems" in data or "cTotal" in data:
+        entries: list[dict] = data.get("rgItems") or []
+        total = int(data.get("cTotal") or 0)
+        more = start + len(entries) < total
+    else:
+        entries = data.get(legacy_key) or []
+        total = int(data.get(legacy_total_key) or 0) if legacy_total_key else 0
+        more = bool(data.get("bMore"))
+
+    return entries, more and bool(entries), total
 
 
 class MarketComponent(MarketPublicComponent):
@@ -223,7 +248,7 @@ class MarketComponent(MarketPublicComponent):
 
         .. note::
             * Pagination can be achieved by passing ``start`` arg.
-            * Page size is dictated by `Steam`: first page (``start`` eq 0) holds 50 listings, next ones hold 25.
+            * Page size is dictated by `Steam`: every page holds 50 listings.
 
         :param category: category of listings.
         :param start: start index.
@@ -240,7 +265,7 @@ class MarketComponent(MarketPublicComponent):
             {"bGetAllData": True, "category": category.value},
         )
 
-        entries: list[dict] = data.get("rgListings") or []
+        entries, more, total = user_query_page(data, start, "rgListings", "cTotalListings")
 
         _item_descriptions_map = {} if _item_descriptions_map is None else _item_descriptions_map
         self._user_query_descriptions(entries, _item_descriptions_map)
@@ -248,9 +273,8 @@ class MarketComponent(MarketPublicComponent):
         return UserSellListings(
             # ignore listings with invalid outdated descriptions
             self._parse_my_listings([e["listing"] for e in entries if e.get("description")], _item_descriptions_map),
-            # same as `Steam` web page, stop on an empty page even if `Steam` claims more
-            bool(data.get("bMore")) and bool(entries),
-            data.get("cTotalListings") or 0,
+            more,
+            total,
         )
 
     async def user_sell_listings(
@@ -296,7 +320,7 @@ class MarketComponent(MarketPublicComponent):
 
         .. note::
             * Pagination can be achieved by passing ``start`` arg.
-            * Page size is dictated by `Steam`: first page (``start`` eq 0) holds 50 orders, next ones hold 25.
+            * Page size is dictated by `Steam`: every page holds 50 orders.
 
         :param start: start index.
         :return: buy orders of the page, whether there are more orders, total count of orders.
@@ -308,17 +332,12 @@ class MarketComponent(MarketPublicComponent):
         # trailing `true` - include item descriptions, `Steam` returns only total count otherwise
         data = await self._query_user_market("QueryMyBuyOrders", "buyorders", start, True)
 
-        entries: list[dict] = data.get("rgBuyOrders") or []
+        entries, more, total = user_query_page(data, start, "rgBuyOrders", "cTotalBuyOrders")
 
         _item_descriptions_map = {} if _item_descriptions_map is None else _item_descriptions_map
         self._user_query_descriptions(entries, _item_descriptions_map)
 
-        return UserBuyOrders(
-            self._parse_buy_orders(entries, _item_descriptions_map),
-            # same as `Steam` web page, stop on an empty page even if `Steam` claims more
-            bool(data.get("bMore")) and bool(entries),
-            data.get("cTotalBuyOrders") or 0,
-        )
+        return UserBuyOrders(self._parse_buy_orders(entries, _item_descriptions_map), more, total)
 
     async def user_buy_orders(self, *, start: int = 0) -> AsyncGenerator[list[BuyOrder], None]:
         """
@@ -1026,7 +1045,7 @@ class MarketComponent(MarketPublicComponent):
 
         .. note::
             * Pagination can be achieved by passing ``start`` arg.
-            * Page size is dictated by `Steam`: first page (``start`` eq 0) holds 50 events, next ones hold 25.
+            * Page size is dictated by `Steam`: every page holds 50 events.
             * `Steam` returns only completed transactions: ``SOLD`` and ``PURCHASED`` events.
 
         :param start: start index.
@@ -1039,16 +1058,12 @@ class MarketComponent(MarketPublicComponent):
 
         data = await self._query_user_market("QueryMyHistory", "history", start)
 
-        entries: list[dict] = data.get("rgEvents") or []
+        entries, more, _ = user_query_page(data, start, "rgEvents")
 
         _item_descriptions_map = {} if _item_descriptions_map is None else _item_descriptions_map
         self._user_query_descriptions(entries, _item_descriptions_map)
 
-        return UserMarketHistory(
-            self._parse_history_events(entries, _item_descriptions_map),
-            # same as `Steam` web page, stop on an empty page even if `Steam` claims more
-            bool(data.get("bMore")) and bool(entries),
-        )
+        return UserMarketHistory(self._parse_history_events(entries, _item_descriptions_map), more)
 
     async def user_market_history(
         self,

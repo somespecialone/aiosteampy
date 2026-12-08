@@ -1,8 +1,7 @@
 {
  "data": {
   "eResult": 1,
-  "bMore": true,
-  "rgEvents": [
+  "rgItems": [
    {
     "listing": {
      "listingid": "1006",
@@ -129,6 +128,7 @@
     "time_event": 1796396616833,
     "time_listing": 1796396616000
    }
-  ]
+  ],
+  "cTotal": 52
  }
 }

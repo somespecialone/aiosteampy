@@ -17,7 +17,7 @@ from aiosteampy.client.components.market import (
     MarketHistoryEventType,
     UserListingsCategory,
 )
-from aiosteampy.client.components.market.market import user_query_page_size
+from aiosteampy.client.components.market.market import user_query_page, user_query_page_size
 from aiosteampy.client.components.market.urls import MARKET_ACTIONS_URL
 from aiosteampy.client.constants import Currency
 from aiosteampy.constants import EResult
@@ -68,8 +68,24 @@ def create_market(*responses: dict) -> tuple[MarketComponent, FakeTransport]:
 
 def test_page_size_rule():
     assert user_query_page_size(0) == 50
-    assert user_query_page_size(50) == 25
-    assert user_query_page_size(75) == 25
+    assert user_query_page_size(50) == 50
+    assert user_query_page_size(75) == 50
+
+
+class TestUserQueryPage:
+    def test_more_by_total(self):
+        assert user_query_page({"rgItems": [1, 2], "cTotal": 52}, 0, "rgListings") == ([1, 2], True, 52)
+        assert user_query_page({"rgItems": [1, 2], "cTotal": 52}, 50, "rgListings") == ([1, 2], False, 52)
+
+    def test_empty_page_stops(self):
+        assert user_query_page({"rgItems": [], "cTotal": 52}, 0, "rgListings") == ([], False, 52)
+        assert user_query_page({"eResult": 1, "cTotal": 0}, 0, "rgListings") == ([], False, 0)
+
+    def test_legacy_layout(self):
+        data = {"rgListings": [1], "bMore": True, "cTotalListings": 7}
+        assert user_query_page(data, 0, "rgListings", "cTotalListings") == ([1], True, 7)
+        assert user_query_page({"rgEvents": [1], "bMore": False}, 0, "rgEvents") == ([1], False, 0)
+        assert user_query_page({"rgEvents": [], "bMore": True}, 0, "rgEvents") == ([], False, 0)
 
 
 class TestSellListings:
@@ -106,11 +122,11 @@ class TestSellListings:
 
     @pytest.mark.asyncio
     async def test_category(self):
-        market, transport = create_market(page(load("my_listings.json"), rgListings=[], bMore=False, cTotalListings=0))
+        market, transport = create_market(page(load("my_listings.json"), rgItems=[], cTotal=0))
 
-        result = await market.get_user_sell_listings(UserListingsCategory.TO_CONFIRM, start=25)
+        result = await market.get_user_sell_listings(UserListingsCategory.TO_CONFIRM, start=50)
 
-        assert transport.qps() == [[25, 25, {"bGetAllData": True, "category": "pendingconfirmation"}]]
+        assert transport.qps() == [[50, 50, {"bGetAllData": True, "category": "pendingconfirmation"}]]
         assert result.listings == []
         assert result.more is False
         assert result.total == 0
@@ -118,17 +134,17 @@ class TestSellListings:
     @pytest.mark.asyncio
     async def test_iterate_pages(self):
         data = load("my_listings.json")
-        market, transport = create_market(data, data, page(data, bMore=False))
+        market, transport = create_market(data, data)  # 52 in total: the second page is the last one
 
         pages = [listings async for listings in market.user_sell_listings()]
 
-        assert len(pages) == 3
-        assert [qp[:2] for qp in transport.qps()] == [[0, 50], [50, 25], [75, 25]]
+        assert len(pages) == 2
+        assert [qp[:2] for qp in transport.qps()] == [[0, 50], [50, 50]]
 
     @pytest.mark.asyncio
     async def test_iterate_stops_on_empty_page(self):
         data = load("my_listings.json")
-        market, transport = create_market(data, page(data, rgListings=[]))
+        market, transport = create_market(data, page(data, rgItems=[]))  # `cTotal` still claims more
 
         pages = [listings async for listings in market.user_sell_listings()]
 
@@ -138,8 +154,8 @@ class TestSellListings:
     @pytest.mark.asyncio
     async def test_skip_listing_without_description(self):
         data = load("my_listings.json")
-        entries = data["data"]["rgListings"]
-        market, _ = create_market(page(data, rgListings=[{"listing": entries[0]["listing"]}, entries[1]]))
+        entries = data["data"]["rgItems"]
+        market, _ = create_market(page(data, rgItems=[{"listing": entries[0]["listing"]}, entries[1]]))
 
         result = await market.get_user_sell_listings()
 
@@ -148,12 +164,12 @@ class TestSellListings:
     @pytest.mark.asyncio
     async def test_iterate_from_start(self):
         data = load("my_listings.json")
-        market, transport = create_market(page(data, bMore=False))
+        market, transport = create_market(data)
 
         pages = [listings async for listings in market.user_sell_listings(UserListingsCategory.ON_HOLD, start=50)]
 
         assert len(pages) == 1
-        assert transport.qps() == [[50, 25, {"bGetAllData": True, "category": "onhold"}]]
+        assert transport.qps() == [[50, 50, {"bGetAllData": True, "category": "onhold"}]]
 
     @pytest.mark.asyncio
     async def test_get_user_listing_stops_on_match(self):
@@ -167,7 +183,7 @@ class TestSellListings:
     @pytest.mark.asyncio
     async def test_get_user_listing_to_confirm(self):
         data = load("my_listings.json")
-        market, transport = create_market(page(data, bMore=False))
+        market, transport = create_market(page(data, cTotal=2))
 
         listing = await market.get_user_listing(need_confirmation=True)
 
@@ -202,8 +218,8 @@ class TestBuyOrders:
     @pytest.mark.asyncio
     async def test_skip_order_without_description(self):
         data = load("my_buy_orders.json")
-        entries = data["data"]["rgBuyOrders"]
-        market, _ = create_market(page(data, rgBuyOrders=[{"order": entries[0]["order"]}, entries[1]]))
+        entries = data["data"]["rgItems"]
+        market, _ = create_market(page(data, rgItems=[{"order": entries[0]["order"]}, entries[1]]))
 
         result = await market.get_user_buy_orders()
 
@@ -212,17 +228,17 @@ class TestBuyOrders:
     @pytest.mark.asyncio
     async def test_iterate_pages(self):
         data = load("my_buy_orders.json")
-        market, transport = create_market(data, page(data, bMore=False))
+        market, transport = create_market(data, data)
 
         orders = [order async for orders in market.user_buy_orders() for order in orders]
 
         assert len(orders) == 4
-        assert transport.qps() == [[0, 50, True], [50, 25, True]]
+        assert transport.qps() == [[0, 50, True], [50, 50, True]]
 
     @pytest.mark.asyncio
     async def test_iterate_stops_on_empty_page(self):
         data = load("my_buy_orders.json")
-        market, transport = create_market(data, page(data, rgBuyOrders=[]))  # `bMore` stays true
+        market, transport = create_market(data, page(data, rgItems=[]))  # `cTotal` still claims more
 
         pages = [orders async for orders in market.user_buy_orders()]
 
@@ -232,8 +248,8 @@ class TestBuyOrders:
     @pytest.mark.asyncio
     async def test_page_without_descriptions_does_not_stop_iteration(self):
         data = load("my_buy_orders.json")
-        no_descriptions = [{"order": e["order"]} for e in data["data"]["rgBuyOrders"]]
-        market, transport = create_market(page(data, rgBuyOrders=no_descriptions), page(data, bMore=False))
+        no_descriptions = [{"order": e["order"]} for e in data["data"]["rgItems"]]
+        market, transport = create_market(page(data, rgItems=no_descriptions), data)
 
         pages = [orders async for orders in market.user_buy_orders()]
 
@@ -243,7 +259,7 @@ class TestBuyOrders:
     @pytest.mark.asyncio
     async def test_get_user_buy_order_stops_on_match(self):
         data = load("my_buy_orders.json")
-        market, transport = create_market(data, page(data, bMore=False))
+        market, transport = create_market(data, data)
 
         order = await market.get_user_buy_order(1005)
 
@@ -253,7 +269,7 @@ class TestBuyOrders:
     @pytest.mark.asyncio
     async def test_get_user_buy_order_not_found(self):
         data = load("my_buy_orders.json")
-        market, transport = create_market(data, page(data, bMore=False))
+        market, transport = create_market(data, data)
 
         assert await market.get_user_buy_order(1) is None
         assert len(transport.requests) == 2
@@ -302,18 +318,18 @@ class TestMarketHistory:
     @pytest.mark.asyncio
     async def test_iterate_pages(self):
         data = load("my_history.json")
-        market, transport = create_market(data, data, page(data, bMore=False))
+        market, transport = create_market(data, data)
 
         events = [event async for events in market.user_market_history() for event in events]
 
-        assert len(events) == 6
-        assert transport.qps() == [[0, 50], [50, 25], [75, 25]]
+        assert len(events) == 4
+        assert transport.qps() == [[0, 50], [50, 50]]
 
     @pytest.mark.asyncio
     async def test_page_without_descriptions_does_not_stop_iteration(self):
         data = load("my_history.json")
-        no_descriptions = [{k: v for k, v in e.items() if k != "description"} for e in data["data"]["rgEvents"]]
-        market, transport = create_market(page(data, rgEvents=no_descriptions), page(data, bMore=False))
+        no_descriptions = [{k: v for k, v in e.items() if k != "description"} for e in data["data"]["rgItems"]]
+        market, transport = create_market(page(data, rgItems=no_descriptions), data)
 
         pages = [events async for events in market.user_market_history()]
 
@@ -323,22 +339,65 @@ class TestMarketHistory:
     @pytest.mark.asyncio
     async def test_stop_on_empty_page(self):
         data = load("my_history.json")
-        market, transport = create_market(data, page(data, rgEvents=[]))  # `bMore` stays true
+        market, transport = create_market(data, page(data, rgItems=[]))  # `cTotal` still claims more
 
         pages = [events async for events in market.user_market_history(start=25)]
 
         assert [len(p) for p in pages] == [2, 0]
-        assert transport.qps() == [[25, 25], [50, 25]]
+        assert transport.qps() == [[25, 50], [75, 50]]
 
     @pytest.mark.asyncio
     async def test_skip_unknown_event_type(self):
         data = load("my_history.json")
-        sold, purchased = data["data"]["rgEvents"]
-        market, _ = create_market(page(data, rgEvents=[{**sold, "event_type": 2, "purchase": {}}, purchased]))
+        sold, purchased = data["data"]["rgItems"]
+        market, _ = create_market(page(data, rgItems=[{**sold, "event_type": 2, "purchase": {}}, purchased]))
 
         history = await market.get_user_market_history(count=100)  # ignored
 
         assert [e.type for e in history.events] == [MarketHistoryEventType.PURCHASED]
+
+
+class TestLegacyLayout:
+    """Former response layout: entries under the query own key, ``bMore`` flag, own total key."""
+
+    @staticmethod
+    def legacy(name: str, key: str, total_key: str | None = None, **overrides) -> dict:
+        data = load(name)["data"]
+        legacy = {"eResult": data["eResult"], "bMore": True, key: data["rgItems"]}
+        if total_key:
+            legacy[total_key] = data["cTotal"]
+        return {"data": {**legacy, **overrides}}
+
+    @pytest.mark.asyncio
+    async def test_sell_listings(self):
+        market, transport = create_market(
+            self.legacy("my_listings.json", "rgListings", "cTotalListings"),
+            self.legacy("my_listings.json", "rgListings", "cTotalListings", bMore=False),
+        )
+
+        pages = [listings async for listings in market.user_sell_listings()]
+
+        assert [len(p) for p in pages] == [2, 2]
+        assert len(transport.requests) == 2
+
+    @pytest.mark.asyncio
+    async def test_buy_orders(self):
+        market, _ = create_market(self.legacy("my_buy_orders.json", "rgBuyOrders", "cTotalBuyOrders"))
+
+        result = await market.get_user_buy_orders()
+
+        assert [o.id for o in result.orders] == [1004, 1005]
+        assert result.more is True
+        assert result.total == 52
+
+    @pytest.mark.asyncio
+    async def test_market_history(self):
+        market, _ = create_market(self.legacy("my_history.json", "rgEvents", bMore=False))
+
+        history = await market.get_user_market_history()
+
+        assert len(history.events) == 2
+        assert history.more is False
 
 
 class TestModernMarketOptOut:
@@ -347,9 +406,9 @@ class TestModernMarketOptOut:
         """`Steam` serves these queries with opt-out cookie too, which library sets by default."""
 
         market, transport = create_market(
-            page(load("my_listings.json"), bMore=False),
-            page(load("my_buy_orders.json"), bMore=False),
-            page(load("my_history.json"), bMore=False),
+            load("my_listings.json"),
+            load("my_buy_orders.json"),
+            load("my_history.json"),
         )
         transport.has_cookie = lambda *args, **kwargs: True
 
@@ -384,9 +443,9 @@ class TestDeprecatedUserListings:
         buy_orders = load("my_buy_orders.json")
         market, transport = create_market(
             listings,  # active, first page
-            page(listings, bMore=False),  # active, last page
-            page(listings, bMore=False),  # to confirm, single page
-            page(buy_orders, bMore=False),  # buy orders, single page
+            listings,  # active, last page: 52 in total
+            page(listings, cTotal=2),  # to confirm, single page
+            page(buy_orders, cTotal=2),  # buy orders, single page
         )
 
         with pytest.warns(DeprecationWarning):
@@ -398,7 +457,7 @@ class TestDeprecatedUserListings:
             "QueryMyListings",
             "QueryMyBuyOrders",
         ]
-        assert [qp[:2] for qp in transport.qps()[:2]] == [[0, 50], [50, 25]]
+        assert [qp[:2] for qp in transport.qps()[:2]] == [[0, 50], [50, 50]]
         assert transport.qps()[2][2]["category"] == "pendingconfirmation"
         assert len(active) == 4
         assert len(to_confirm) == 2
@@ -411,12 +470,12 @@ class TestDeprecatedUserListings:
         market, transport = create_market(
             listings,  # active, 2 listings, more
             listings,  # active, 2 listings, more - enough for count
-            page(listings, bMore=False),  # to confirm
-            page(load("my_buy_orders.json"), bMore=False),  # buy orders
+            page(listings, cTotal=2),  # to confirm
+            page(load("my_buy_orders.json"), cTotal=2),  # buy orders
         )
 
         with pytest.warns(DeprecationWarning):
             active, *_ = await market.get_user_listings(start=25, count=3)
 
         assert len(active) == 3
-        assert [qp[:2] for qp in transport.qps()[:2]] == [[25, 25], [50, 25]]
+        assert [qp[:2] for qp in transport.qps()[:2]] == [[25, 50], [75, 50]]
